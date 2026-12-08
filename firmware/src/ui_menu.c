@@ -270,6 +270,18 @@ static int32_t menu_document(int32_t y, int draw)
         y = menu_text(b, y, T_TEXT, draw);
         y = menu_text("OCT+: PROFILE", y, T_MID, draw);
     }
+    {   /* the battery's ADC: what the header's level and bolt are made of (main.c; ui_draw.c batt_level) */
+        char b[40], n[12];
+        y = menu_text("BATTERY", y + 4, T_THEME, draw);
+        str_cpy(b, "ADC ", sizeof b); fmt_int(n, song.batt_raw); str_cpy(b + str_len(b), n, 12);
+        str_cpy(b + str_len(b), "  NOW ", 8); fmt_int(n, song.batt_now); str_cpy(b + str_len(b), n, 12);
+        y = menu_text(b, y, T_TEXT, draw);
+        str_cpy(b, "LEVEL ", sizeof b); fmt_int(n, batt_level()); str_cpy(b + str_len(b), n, 12);
+        str_cpy(b + str_len(b), " OF 3  USB ", 14);
+        str_cpy(b + str_len(b), usb.config && !usb.suspended ? "ON" : "OFF", 4);
+        y = menu_text(b, y, T_TEXT, draw);
+        y = menu_text("LEVELS AT 531 / 561 / 591", y, T_MID, draw);
+    }
     {   /* (0.9.12) the last crash kept (cpu_safe.c crash_log; MANUAL: Troubleshooting) */
         char b[CRASH_LOG_N + 1u];
         y = menu_text("LAST CRASH", y + 4, T_THEME, draw);
@@ -478,7 +490,7 @@ static void draw_menu(void)
           midi_out_mode * 89u + cpu_cfg * 197u + ui_load * 433u + ui_scope * 71u +
           (ui.menu >= 2 ? ui.menu_scroll * 48611u : 0u) + (ui.menu == 3 ? prf_seq * 2971u + 1u : 0u) +
           (ui.menu == 2 ? (song.cpu_q8 >> 3) * 7741u + load_diag.peak * 3329u + load_diag.late * 1931u +
-                          load_diag.shed * 2671u : 0u);   /* (0.6.19) ABOUT's AUDIO LOAD: live (NOW in ~3 % steps) */
+                          load_diag.shed * 2671u + (uint32_t)song.batt_raw * 3571u + (uint32_t)song.batt_now * 1033u : 0u);   /* (0.6.19) ABOUT's AUDIO LOAD: live (NOW in ~3 % steps) */
     draw_head();                                      /* (0.8.5: the pages' header, "MENU . SCREEN") */
     if (!ui.force && sig == ui.menu_sig)
         return;

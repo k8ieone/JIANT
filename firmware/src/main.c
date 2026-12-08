@@ -323,8 +323,10 @@ static void fm1_main(void)
         }
         {
             int32_t b = fm1_adc_read(FM1_ADC_BATT);     /* battery: slow IIR */
-            if (b > 0)
+            if (b > 0) {
+                song.batt_now = b;
                 song.batt_raw = song.batt_raw ? song.batt_raw + (b - song.batt_raw) / 32 : b;
+            }
         }
         master_poll();
 #if FELUCCA_DUAL_CORE
