@@ -174,6 +174,18 @@ static int32_t menu_document(int32_t y, int draw)
         y = menu_text("LAST CRASH", y + 4, T_THEME, draw);
         y = menu_text(crash_log_get(b) ? b : "NONE", y, T_TEXT, draw);
     }
+    {   /* the battery's ADC, what the header's level and bolt are made of (main.c; ui_draw.c batt_level) */
+        char b[40], n[12];
+        y = menu_text("BATTERY", y + 4, T_THEME, draw);
+        str_cpy(b, "ADC ", sizeof b); fmt_int(n, song.batt_raw); str_cpy(b + str_len(b), n, 12);
+        str_cpy(b + str_len(b), "  NOW ", 8); fmt_int(n, song.batt_now); str_cpy(b + str_len(b), n, 12);
+        y = menu_text(b, y, T_TEXT, draw);
+        str_cpy(b, "LEVEL ", sizeof b); fmt_int(n, batt_level()); str_cpy(b + str_len(b), n, 12);
+        str_cpy(b + str_len(b), " OF 3  USB ", 14);
+        str_cpy(b + str_len(b), usb.config && !usb.suspended ? "ON" : "OFF", 4);
+        y = menu_text(b, y, T_TEXT, draw);
+        y = menu_text("LEVELS AT 531 / 561 / 591", y, T_MID, draw);
+    }
     y = menu_lines(ABOUT_CREDITS_PACK, y + 8, draw);
     return y + 4;
 }
@@ -455,7 +467,8 @@ static __attribute__((noinline)) void draw_menu(void)
           ui_rec_prefs * 92821u + ui_scr * 131071u + ui.mlv * 0x9E3779B1u + bt_hw_status() * 40961u + bt_up * 77u + bt_prox_sig() +   /* (#157: SCREEN OFF's value redraws its row) */
           (ui.menu == 2 ? ui.menu_scroll * 48611u : 0u) +
           (ui.menu == 2 ? (song.cpu_q8 >> 3) * 7741u + load_diag.peak * 3329u + load_diag.late * 1931u +
-                          load_diag.shed * 2671u + (audio_halves / 64u) * 4657u : 0u);   /* (0.6.19) ABOUT's AUDIO LOAD: live (NOW in ~3 % steps) */
+                          load_diag.shed * 2671u + (audio_halves / 64u) * 4657u +
+                          (uint32_t)song.batt_raw * 3571u + (uint32_t)song.batt_now * 1033u : 0u);   /* (0.6.19) ABOUT's AUDIO LOAD: live (NOW in ~3 % steps) */
     draw_head();                                      /* (0.8.5: the pages' header, "MENU . DISPLAY") */
     if (!ui.force && sig == ui.menu_sig)
         return;

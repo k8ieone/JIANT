@@ -421,9 +421,14 @@ static void fm1_main(void)
             bootguard.failed = 0;
         }
         {
+            static int32_t batt_acc;                    /* the IIR's sum, 32 times the average: a / 32 on the average itself
+                                                         * did nothing for a step under 32 (it was truncated to 0) */
             int32_t b = fm1_adc_read(FM1_ADC_BATT);     /* battery: slow IIR */
-            if (b > 0)
-                song.batt_raw = song.batt_raw ? song.batt_raw + (b - song.batt_raw) / 32 : b;
+            if (b > 0) {
+                song.batt_now = b;
+                batt_acc = batt_acc ? batt_acc - (batt_acc >> 5) + b : b << 5;
+                song.batt_raw = (batt_acc + 16) >> 5;
+            }
         }
         master_poll();
 #ifdef VD_NK
